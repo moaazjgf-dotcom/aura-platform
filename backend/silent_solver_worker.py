@@ -104,7 +104,7 @@ class SilentSolverWorker:
         if time.monotonic() > self.deadline:
             raise ExecutionError("تجاوز التنفيذ الحد الزمني المسموح. توقّف المحرّك دون اعتبار المنهج مكتملاً.")
     def _create_eg_client(self, **kwargs: Any) -> httpx.Client:
-        proxy_url = get_egypt_proxy() if self.subject == "finance" else None
+        proxy_url = get_egypt_proxy()
         if proxy_url:
             self.emit("info", f"🌐 استخدام بروكسي مصري للاتصال: {proxy_url}")
             try:
@@ -136,7 +136,7 @@ class SilentSolverWorker:
         student_id = credentials.get("code", "").strip()
         password = credentials.get("password", "")
 
-        client = httpx.Client(
+        client = self._create_eg_client(
             headers=self._default_headers(portal_origin),
             timeout=60.0,
             transport=httpx.HTTPTransport(retries=2),
@@ -242,7 +242,7 @@ class SilentSolverWorker:
         ).rstrip("/")
         login_endpoint = raw_url if "/api/" in raw_url else f"{origin}/api/v1/auth/login"
 
-        client = httpx.Client(
+        client = self._create_eg_client(
             base_url=origin,
             headers={**self._default_headers(origin), "Content-Type": "application/json"},
             timeout=60.0,

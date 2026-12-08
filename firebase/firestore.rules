@@ -1,0 +1,31 @@
+rules_version = '2';
+
+// أورا | AURA — Firestore rules.
+// The public platform NEVER reads or writes Firestore directly; every mutation
+// goes through the backend service account. Only authenticated service-account
+// traffic (which bypasses rules) can touch these documents.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isServiceAccount() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'custom';
+    }
+
+    // Single platform configuration document.
+    match /aura_platform/config {
+      allow read: if false;
+      allow write: if isServiceAccount();
+    }
+
+    // VIP codes, orders, sub-admins and audit logs — backend only.
+    match /aura_platform/{collection}/{documentId} {
+      allow read: if false;
+      allow write: if isServiceAccount();
+    }
+
+    // Explicitly deny everything else.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,17 @@
+node_modules/
+.next/
+out/
+dist/
+build/
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.bak*
+.env
+.env.local
+.env.*.local
+serviceAccountKey.json
+backend/serviceAccountKey.json
+backend/debug_sprix.json

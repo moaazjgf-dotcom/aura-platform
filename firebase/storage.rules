@@ -1,0 +1,23 @@
+rules_version = '2';
+
+// أورا | AURA — Storage rules.
+// Curriculum JSON files are uploaded through the backend service account only.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isServiceAccount() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'custom';
+    }
+
+    match /curriculum_json/{fileName} {
+      allow read: if false;
+      allow write: if isServiceAccount()
+                   && fileName.matches('.*\\.json')
+                   && request.resource.size < 10 * 1024 * 1024;
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

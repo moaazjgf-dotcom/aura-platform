@@ -9,7 +9,7 @@ from typing import Any, Callable
 from urllib.parse import quote
 
 import httpx
-
+from proxy_manager import get_egypt_proxy
 Emit = Callable[..., None]
 
 ARABIC_ORDINALS = [
@@ -103,7 +103,15 @@ class SilentSolverWorker:
     def _guard_deadline(self) -> None:
         if time.monotonic() > self.deadline:
             raise ExecutionError("تجاوز التنفيذ الحد الزمني المسموح. توقّف المحرّك دون اعتبار المنهج مكتملاً.")
-
+    def _create_eg_client(self, **kwargs: Any) -> httpx.Client:
+        proxy_url = get_egypt_proxy() if self.subject == "finance" else None
+        if proxy_url:
+            self.emit("info", f"🌐 استخدام بروكسي مصري للاتصال: {proxy_url}")
+            try:
+                return httpx.Client(proxy=proxy_url, **kwargs)
+            except TypeError:
+                return httpx.Client(proxies=proxy_url, **kwargs)
+        return httpx.Client(**kwargs)
     @staticmethod
     def _default_headers(origin: str) -> dict[str, str]:
         return {
